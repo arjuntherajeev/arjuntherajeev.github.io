@@ -23,6 +23,8 @@ sitemap:
 In this tutorial, we will learn how to use [Pandas](https://pandas.pydata.org/) - a _must-have_ Python module for Data Analysis and Data Visualization with a real-world example from the Cyber Security domain.
 
 > Note: Ransomware Tracker is no longer operational since **08 December 2019**. It is still recommended that readers leverage the concepts and Jupyter Notebook available in this tutorial.
+>
+> Update (December 2026): For readers interested in experimenting with a live threat intelligence dataset, [NetAPI](https://netapi.com/compromised-urls/) provides a freely available and regularly updated feed of domains associated with malware, botnets, and phishing campaigns. The feed is available in TXT, CSV, and JSON formats under the CC BY 4.0 licence. While the structure of this dataset differs from that of Ransomware Tracker, readers are encouraged to leverage the Pandas concepts discussed in this tutorial to explore and analyze the data. Thanks to Slava Olesik from NetAPI for bringing this resource to my attention.
 
 ## Introduction
 
