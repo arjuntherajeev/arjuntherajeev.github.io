@@ -2,48 +2,54 @@
 <html lang="en">
 
 <head>
-  <title>{{page.full_title}} - Diary of Arjun</title>
+  <meta charset="UTF-8">
+  <!-- Google Analytics 4 (existing Diary of Arjun web stream) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7QPFD7P7VZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-7QPFD7P7VZ');
+  </script>
+
+  <title>{{ page.full_title | escape }} - Diary of Arjun</title>
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <link type="text/css" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" media="screen,projection" />
   <link rel="stylesheet" href="/assets/css/styles.css">
   <link rel="stylesheet" href="/assets/css/dracula.css">
 
-  <link rel="canonical" href="{{site.url}}{{page.url}}"/>
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script defer type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
-  <meta name="description" content="{{page.description}}">
+  <meta name="description" content="{{ page.description | escape }}">
   <meta name="author" content="Arjun">
 
-  <meta property="og:title" content="{{page.full_title}}" />
-  <meta property="og:url" content="{{site.url}}{{page.url}}" />
-  <meta property="og:image" content="{{site.url}}/assets/images/{{page.coverImage}}" />
+  <meta property="og:site_name" content="Diary of Arjun" />
+  <meta property="og:title" content="{{ page.full_title | escape }}" />
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}" />
+  {% if page.coverImage and page.coverImage != empty %}
+  <meta property="og:image" content="{{ site.url }}/assets/images/{{ page.coverImage | escape }}" />
+  {% endif %}
   <meta property="og:type" content="article" />
-  <meta property="og:description" content="{{page.description}}" />
+  <meta property="og:description" content="{{ page.description | escape }}" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:description" content="{{page.description}}" />
-  <meta name="twitter:title" content="{{page.full_title}}" />
+  <meta name="twitter:description" content="{{ page.description | escape }}" />
+  <meta name="twitter:title" content="{{ page.full_title | escape }}" />
   <meta name="twitter:site" content="@arjuntherajeev" />
-  <meta name="twitter:image" content="{{site.url}}/assets/images/{{page.coverImage}}" />
+  {% if page.coverImage and page.coverImage != empty %}
+  <meta name="twitter:image" content="{{ site.url }}/assets/images/{{ page.coverImage | escape }}" />
+  {% endif %}
   <meta name="twitter:creator" content="@arjuntherajeev" />
 
   <meta name="msvalidate.01" content="A79E43531DBCF6A304C423A66F6E0243" />
-
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-176091793-1"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'UA-176091793-1');
-  </script>
   <script defer src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 </head>
 
 <body class="">
   {% include navigation.html %}
   <div class="">
-    {{content}}
+    {{ content }}
   </div>
 </body>
 

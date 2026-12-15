@@ -3,39 +3,49 @@ layout: default_no_container
 ---
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        //document.getElementsByTagName("img")[0].className += "materialboxed"
-        //document.getElementsByTagName("img")[1].className += "materialboxed"
-        //document.getElementsByTagName("img")[2].className += "materialboxed"
-        var arrImg = document.getElementsByTagName("img");
-        for (i = 0; i < arrImg.length; i++) {
-            document.getElementsByTagName("img")[i].className += "materialboxed";
+        if (!window.M || !window.M.Materialbox) {
+            return;
         }
-        var elems = document.querySelectorAll('.materialboxed');
-        var instances = M.Materialbox.init(elems);
-        
+
+        const images = document.querySelectorAll('.post-content img');
+        images.forEach(function (image) {
+            image.classList.add('materialboxed');
+            if (!M.Materialbox.getInstance(image)) {
+                M.Materialbox.init(image);
+            }
+        });
     });
 </script>
 <script type="application/ld+json">
-    { 
-        "@context": "https://schema.org", 
-        "@type": "BlogPosting",
-        "headline": "{{page.full_title}}",
-        "alternativeHeadline": "{{page.description}}",
-        "image": "{{site.url}}/assets/images/{{page.coverImage}}",
-        "editor": "Arjun",
-        "url": "{{site.url}}{{page.url}}",
-        "datePublished": "{{page.date}}",
-        "dateCreated": "{{page.date}}",
-        "dateModified": "{{page.sitemap.lastmod}}",
-        "description": "{{page.description}}",
-        "author": 
-        {
-            "@type": "Person",
-            "name": "Arjun",
-            "url": "https://diaryofarjun.com/about"
-        },
-        "keywords": {{ page.tags | join: ',' | jsonify }}
-    }
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": {{ page.full_title | jsonify }},
+    "description": {{ page.description | jsonify }},
+    {% if page.coverImage and page.coverImage != empty %}
+    "image": {{ page.coverImage | prepend: '/assets/images/' | prepend: site.url | jsonify }},
+    {% endif %}
+    "url": {{ page.url | prepend: site.url | jsonify }},
+    "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": {{ page.url | prepend: site.url | jsonify }}
+    },
+    "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+    "dateCreated": {{ page.date | date_to_xmlschema | jsonify }},
+    "dateModified": {{ page.sitemap.lastmod | default: page.date | date_to_xmlschema | jsonify }},
+    "author": {
+        "@type": "Person",
+        "name": "Arjun",
+        "url": "https://diaryofarjun.com/about"
+    },
+    "publisher": {
+        "@type": "Person",
+        "name": "Arjun",
+        "url": "https://diaryofarjun.com/about"
+    },
+    "keywords": {{ page.tags | join: ', ' | jsonify }},
+    "inLanguage": "en"
+}
 </script>
 <style>
     header {
@@ -55,18 +65,19 @@ layout: default_no_container
 </header>
 <div class="white">
     <div class="row container flow-text">
-        <h1 class="header">{{page.full_title}}</h1>
+        <h1 class="header">{{ page.full_title | escape }}</h1>
         <h6>Posted on <b>{{ page.date | date_to_long_string }}</b></h6>
         <a href="https://twitter.com/share?ref_src=twsrc%5Etfw" class="twitter-share-button"
-            data-text="{{page.full_title}}" data-url="https://diaryofarjun.com{{page.url}}" data-via="arjuntherajeev"
+            data-text="{{ page.full_title | escape }}" data-url="{{ site.url }}{{ page.url }}" data-via="arjuntherajeev"
             data-related="arjuntherajeev" data-size="large" data-show-count="false">Tweet</a>
         <br />
-        <p class="grey-text text-darken-3 lighten-3">{{content | toc}}</p>
+        <div class="post-content grey-text text-darken-3 lighten-3">
+            {{ content | toc }}
+        </div>
     </div>
     <div class="row container">
         {% for tag in page.tags %}
-        <div onclick="window.location='/tags#{{tag | slugify}}'" class="chip waves-effect waves-block waves-light">
-            {{tag }}</div>
+        <a href="/tags#{{ tag | slugify }}" class="chip waves-effect waves-block waves-light">{{ tag | escape }}</a>
         {% endfor %}
     </div>
 </div>
