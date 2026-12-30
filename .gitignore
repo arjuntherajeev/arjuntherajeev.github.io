@@ -2,3 +2,7 @@ _site/
 .sass-cache/
 .jekyll-cache/
 .jekyll-metadata
+# Local development and operating system artifacts
+.DS_Store
+.bundle/
+vendor/bundle/
