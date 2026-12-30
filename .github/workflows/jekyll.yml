@@ -1,0 +1,116 @@
+name: Jekyll Build, Security Validation and Deployment
+
+on:
+  push:
+    branches:
+      - master
+      - security/jekyll-dependencies
+
+  pull_request:
+    branches:
+      - master
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jekyll-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and Validate Website
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    container:
+      image: ruby@sha256:be3c89fc9dc7303d785963dee26b0ce14a871bd5e935b97574e7c28e0cdc69b8
+
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      JEKYLL_ENV: production
+      BUNDLE_FROZEN: "true"
+      BUNDLE_PATH: /tmp/site-gems
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify Ruby environment
+        run: |
+          ruby --version
+          gem --version
+          bundle --version
+
+      - name: Audit Ruby dependencies
+        run: |
+          gem install bundler-audit --version 0.9.3 --no-document
+          bundle-audit check --update
+
+      - name: Install locked dependencies
+        run: bundle install --jobs 2
+
+      - name: Build Jekyll website
+        run: bundle exec jekyll build --trace
+
+      - name: Validate generated website
+        run: |
+          set -euo pipefail
+
+          for file in \
+            index.html \
+            about.html \
+            blog.html \
+            contact.html \
+            photography.html \
+            tags.html \
+            sitemap.xml \
+            robots.txt \
+            rss.xml \
+            feed.xml \
+            CNAME \
+            blog/practical-cti-with-claude-and-mcp.html \
+            blog/securing-mcp-tool-execution-with-opa.html
+          do
+            test -s "_site/$file"
+            echo "[PASS] $file"
+          done
+
+          count=$(find _site/blog -type f -name '*.html' | wc -l)
+          echo "Generated $count blog articles"
+          test "$count" -ge 16
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+          retention-days: 7
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy validated website
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

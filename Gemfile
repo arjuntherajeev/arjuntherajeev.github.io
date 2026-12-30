@@ -15,3 +15,6 @@ gem "listen", "~> 3.2"
 gem 'jekyll-toc'
 
 gem 'jekyll-feed'
+
+# Required by Liquid on Ruby 3.4+
+gem "bigdecimal"
