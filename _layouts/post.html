@@ -20,28 +20,30 @@ layout: default_no_container
 {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    "headline": {{ page.full_title | jsonify }},
-    "description": {{ page.description | jsonify }},
+    "headline": {{ page.full_title | default: page.title | jsonify }},
+    "description": {{ page.description | default: page.excerpt | default: 'Hands-on tutorials and experiments in cybersecurity, AI security, threat intelligence, SIEM, SOAR and enterprise engineering by Arjun Rajeev.' | strip_html | normalize_whitespace | jsonify }},
     {% if page.coverImage and page.coverImage != empty %}
-    "image": {{ page.coverImage | prepend: '/assets/images/' | prepend: site.url | jsonify }},
+    "image": {{ page.coverImage | prepend: '/assets/images/' | absolute_url | jsonify }},
     {% endif %}
-    "url": {{ page.url | prepend: site.url | jsonify }},
+    "url": {{ page.url | absolute_url | jsonify }},
     "mainEntityOfPage": {
         "@type": "WebPage",
-        "@id": {{ page.url | prepend: site.url | jsonify }}
+        "@id": {{ page.url | absolute_url | jsonify }}
     },
     "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
     "dateCreated": {{ page.date | date_to_xmlschema | jsonify }},
     "dateModified": {{ page.sitemap.lastmod | default: page.date | date_to_xmlschema | jsonify }},
     "author": {
         "@type": "Person",
-        "name": "Arjun",
-        "url": "https://diaryofarjun.com/about"
+        "@id": {{ '/about' | absolute_url | append: '#arjun-rajeev' | jsonify }},
+        "name": "Arjun Rajeev",
+        "url": {{ '/about' | absolute_url | jsonify }}
     },
     "publisher": {
         "@type": "Person",
-        "name": "Arjun",
-        "url": "https://diaryofarjun.com/about"
+        "@id": {{ '/about' | absolute_url | append: '#arjun-rajeev' | jsonify }},
+        "name": "Arjun Rajeev",
+        "url": {{ '/about' | absolute_url | jsonify }}
     },
     "keywords": {{ page.tags | join: ', ' | jsonify }},
     "inLanguage": "en"
@@ -67,9 +69,14 @@ layout: default_no_container
     <div class="row container flow-text">
         <h1 class="header">{{ page.full_title | escape }}</h1>
         <h6>Posted on <b>{{ page.date | date_to_long_string }}</b></h6>
-        <a href="https://twitter.com/share?ref_src=twsrc%5Etfw" class="twitter-share-button"
-            data-text="{{ page.full_title | escape }}" data-url="{{ site.url }}{{ page.url }}" data-via="arjuntherajeev"
-            data-related="arjuntherajeev" data-size="large" data-show-count="false">Tweet</a>
+        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ page.url | absolute_url | url_encode }}"
+            class="btn-small waves-effect waves-light"
+            style="background-color: #0A66C2; text-transform: none;"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share this article on LinkedIn (opens in a new tab)">
+            Share on LinkedIn
+        </a>
         <br />
         <div class="post-content grey-text text-darken-3 lighten-3">
             {{ content | toc }}
